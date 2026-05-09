@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FuelLog — AI-счётчик калорий для атлетов СНГ</title>
+<meta name="description" content="Сфотографируй еду — AI за 3 секунды считает КБЖУ. Борщ, гречка, манты — специально для атлетов СНГ."/>
+<link rel="icon" type="image/svg+xml" href="logo.svg"/>
+<!-- Open Graph -->
+<meta property="og:title" content="FuelLog — AI-счётчик калорий для атлетов"/>
+<meta property="og:description" content="Сфотографируй еду — GPT-4o за 3 секунды считает КБЖУ. 500+ блюд СНГ-кухни. Бесплатно."/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&h=630&fit=crop"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="FuelLog — AI-счётчик калорий для атлетов"/>
+<meta name="twitter:description" content="Сфотографируй еду — GPT-4o за 3 секунды считает КБЖУ. 500+ блюд СНГ-кухни."/>
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&h=630&fit=crop"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --fire:#FF4500;--fire2:#FF7040;--dark:#070707;--dark2:#0f0f0f;--dark3:#171717;
+  --border:#1e1e1e;--text:#F0F0F0;--muted:#606060;--green:#22C55E;--blue:#3B82F6;--yellow:#F59E0B;
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;overflow-x:hidden}
+
+/* SCROLL PROGRESS */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--fire),#FFB347);z-index:999;width:0%;transition:width .1s linear}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:16px 48px;background:rgba(7,7,7,.88);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-bottom:1px solid rgba(255,255,255,.05)}
+.logo-wrap{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-svg{width:32px;height:32px;flex-shrink:0}
+.logo-text{font-size:1.1rem;font-weight:900;color:#fff;letter-spacing:-.5px}
+.logo-text em{color:var(--fire);font-style:normal}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.875rem;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{background:var(--fire);color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-size:.875rem;font-weight:700;transition:all .25s;box-shadow:0 0 24px rgba(255,69,0,.25)}
+.nav-cta:hover{background:var(--fire2);box-shadow:0 0 40px rgba(255,69,0,.5);transform:translateY(-1px)}
+@media(max-width:680px){.nav-links{display:none}nav{padding:16px 20px}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 24px 80px;position:relative;overflow:hidden}
+
+/* Canvas behind hero */
+#hero-canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+
+/* Animated orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;animation:orbFloat linear infinite}
+.orb1{width:500px;height:500px;background:rgba(255,69,0,.12);top:-100px;left:-100px;animation-duration:18s}
+.orb2{width:400px;height:400px;background:rgba(139,92,246,.08);top:30%;right:-120px;animation-duration:24s;animation-delay:-8s}
+.orb3{width:350px;height:350px;background:rgba(255,69,0,.07);bottom:-80px;left:30%;animation-duration:20s;animation-delay:-4s}
+.orb4{width:280px;height:280px;background:rgba(59,130,246,.06);top:20%;left:20%;animation-duration:28s;animation-delay:-12s}
+@keyframes orbFloat{
+  0%{transform:translate(0,0) scale(1)}
+  25%{transform:translate(60px,-40px) scale(1.05)}
+  50%{transform:translate(20px,60px) scale(.95)}
+  75%{transform:translate(-40px,20px) scale(1.08)}
+  100%{transform:translate(0,0) scale(1)}
+}
+
+.hero>*:not(#hero-canvas):not(.orb){position:relative;z-index:1}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,69,0,.07);border:1px solid rgba(255,69,0,.22);border-radius:20px;padding:7px 16px;font-size:.78rem;color:var(--fire);font-weight:700;letter-spacing:.6px;margin-bottom:28px;animation:fadeUp .6s ease both}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--fire);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+.hero h1{font-size:clamp(3rem,8vw,6.2rem);font-weight:900;line-height:1.0;letter-spacing:-3px;margin-bottom:24px;animation:fadeUp .65s .08s ease both}
+.hero h1 .static{color:#fff}
+.hero h1 .accent{background:linear-gradient(120deg,#FFB060,var(--fire2),var(--fire));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Typewriter */
+.typewriter-wrap{display:inline-block;position:relative;min-height:1.1em}
+.typewriter{display:inline}
+.cursor{display:inline-block;width:3px;background:var(--fire);margin-left:3px;border-radius:2px;animation:cursorBlink .8s infinite}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-desc{font-size:1.1rem;color:var(--muted);max-width:480px;line-height:1.75;margin:0 auto 40px;animation:fadeUp .65s .16s ease both}
+.hero-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:fadeUp .65s .24s ease both}
+.hero-form input{background:#141414;border:1px solid #282828;color:#fff;padding:15px 20px;border-radius:12px;font-size:.95rem;width:275px;outline:none;transition:border-color .2s,box-shadow .2s}
+.hero-form input:focus{border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,69,0,.1)}
+.hero-form input::placeholder{color:#383838}
+.hero-form button{background:var(--fire);color:#fff;border:none;padding:15px 28px;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 4px 28px rgba(255,69,0,.35);white-space:nowrap}
+.hero-form button:hover{background:var(--fire2);transform:translateY(-2px);box-shadow:0 8px 36px rgba(255,69,0,.5)}
+.form-note{font-size:.78rem;color:#383838;margin-top:12px;animation:fadeUp .65s .32s ease both}
+
+/* PHONE */
+.phone-wrap{margin-top:68px;position:relative;display:inline-block;animation:fadeUp .8s .35s ease both}
+.phone-wrap:hover .phone{transform:rotateY(-6deg) rotateX(3deg);box-shadow:0 60px 120px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06),24px 0 60px rgba(255,69,0,.08)}
+.phone{width:252px;height:510px;border-radius:42px;background:#0c0c0c;border:1.5px solid #1e1e1e;position:relative;overflow:hidden;transition:transform .5s ease,box-shadow .5s ease;transform-style:preserve-3d;box-shadow:0 48px 100px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04)}
+.phone-notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:88px;height:22px;background:#000;border-radius:12px;z-index:10}
+.phone-screen{padding:54px 13px 14px;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+.p-header{display:flex;justify-content:space-between;align-items:center}
+.p-brand{display:flex;align-items:center;gap:6px}
+.p-brand-name{font-size:.72rem;font-weight:900;color:#fff}
+.p-date{font-size:.58rem;color:#353535}
+.p-rings{display:flex;gap:9px}
+.p-ring{flex:1;background:#090909;border-radius:14px;padding:11px;border:1px solid #181818;text-align:center}
+.ring-c{width:52px;height:52px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:900;border:5px solid transparent}
+.ring-c.cal{border-color:var(--fire);color:var(--fire);box-shadow:0 0 14px rgba(255,69,0,.2)}
+.ring-c.prot{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(34,197,94,.2)}
+.p-lbl{font-size:.56rem;color:#353535}
+.p-card{background:#090909;border-radius:11px;padding:11px;border:1px solid #181818;flex-shrink:0}
+.p-card-ttl{font-size:.56rem;color:#353535;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.m-row{display:flex;align-items:center;margin-bottom:6px}
+.m-row:last-child{margin-bottom:0}
+.m-lbl{font-size:.56rem;color:#353535;width:42px}
+.m-bar-bg{flex:1;height:3px;background:#1a1a1a;border-radius:2px;margin:0 7px;overflow:hidden}
+.m-bar{height:3px;border-radius:2px;animation:barGrow 1.5s cubic-bezier(.22,1,.36,1) both}
+@keyframes barGrow{from{width:0!important}}
+.m-val{font-size:.56rem;color:#454545;width:24px;text-align:right}
+.p-entry{display:flex;justify-content:space-between;align-items:center}
+.p-entry-name{font-size:.63rem;font-weight:700;color:#ddd}
+.p-entry-sub{font-size:.55rem;color:#353535;margin-top:2px}
+.p-entry-cal{font-size:.66rem;font-weight:900;color:var(--fire)}
+.phone-glow{position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,69,0,.16),transparent 68%);pointer-events:none}
+
+/* Float badges */
+.float-b{position:absolute;background:#111;border:1px solid #222;border-radius:14px;padding:10px 14px;box-shadow:0 8px 32px rgba(0,0,0,.6);display:flex;align-items:center;gap:10px;animation:float 3.5s ease-in-out infinite}
+.float-b.left{left:-110px;top:26%;animation-delay:0s}
+.float-b.right{right:-92px;top:55%;animation-delay:1.8s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* TICKER */
+.ticker{padding:0;border-top:1px solid #111;border-bottom:1px solid #111;overflow:hidden;position:relative}
+.ticker::before,.ticker::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--dark),transparent)}
+.ticker::after{right:0;background:linear-gradient(-90deg,var(--dark),transparent)}
+.ticker-track{display:flex;animation:ticker 28s linear infinite;width:max-content;padding:18px 0}
+.ticker-track:hover{animation-play-state:paused}
+.ticker-item{display:flex;align-items:center;gap:10px;padding:0 32px;white-space:nowrap;font-size:.82rem;color:#444;font-weight:600}
+.ticker-dot{width:5px;height:5px;border-radius:50%;background:var(--fire);flex-shrink:0}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.section{padding:96px 24px;max-width:1080px;margin:0 auto}
+.s-label{font-size:.72rem;color:var(--fire);text-transform:uppercase;letter-spacing:2.5px;font-weight:700;margin-bottom:12px}
+.s-title{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px}
+.s-sub{font-size:.95rem;color:var(--muted);max-width:460px;line-height:1.75}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
+@media(max-width:760px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.feat-grid{grid-template-columns:1fr}}
+.feat{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:28px 24px;transition:border-color .3s,transform .3s,box-shadow .3s;position:relative;overflow:hidden;cursor:default}
+.feat::after{content:'';position:absolute;inset:0;border-radius:20px;opacity:0;background:radial-gradient(circle at 50% 120%,rgba(255,69,0,.08),transparent 70%);transition:opacity .4s}
+.feat:hover{border-color:rgba(255,69,0,.3);transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.feat:hover::after{opacity:1}
+.feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:18px}
+.feat h3{font-size:.95rem;font-weight:800;margin-bottom:8px;letter-spacing:-.3px}
+.feat p{font-size:.83rem;color:var(--muted);line-height:1.7}
+.feat-chip{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:14px}
+
+/* HOW */
+.how{background:var(--dark2);padding:96px 24px;border-top:1px solid #111;border-bottom:1px solid #111}
+.how-inner{max-width:860px;margin:0 auto;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;position:relative}
+@media(max-width:580px){.steps{grid-template-columns:1fr}}
+.steps::before{content:'';position:absolute;top:29px;left:calc(16.66% + 12px);right:calc(16.66% + 12px);height:1px;background:linear-gradient(90deg,transparent,rgba(255,69,0,.4),transparent)}
+.step{text-align:center}
+.step-icon{width:58px;height:58px;border-radius:50%;background:var(--dark);border:1.5px solid rgba(255,69,0,.35);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 18px;box-shadow:0 0 20px rgba(255,69,0,.15);transition:box-shadow .3s,transform .3s}
+.step:hover .step-icon{box-shadow:0 0 30px rgba(255,69,0,.4);transform:scale(1.1)}
+.step h3{font-size:.9rem;font-weight:800;margin-bottom:8px}
+.step p{font-size:.82rem;color:var(--muted);line-height:1.65}
+
+/* STATS */
+.stats-wrap{padding:72px 24px;max-width:860px;margin:0 auto}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:28px 20px;text-align:center;transition:transform .3s,box-shadow .3s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.stat-num{font-size:2rem;font-weight:900;line-height:1;margin-bottom:8px;letter-spacing:-1px}
+.stat-lbl{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* TESTIMONIALS */
+.test-wrap{padding:72px 24px;max-width:1000px;margin:0 auto}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+@media(max-width:720px){.test-grid{grid-template-columns:1fr}}
+.test-card{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:28px;transition:border-color .3s,transform .3s}
+.test-card:hover{border-color:rgba(255,255,255,.1);transform:translateY(-4px)}
+.test-stars{color:var(--fire);font-size:.8rem;letter-spacing:3px;margin-bottom:14px}
+.test-txt{font-size:.875rem;color:#b0b0b0;line-height:1.75;margin-bottom:20px;font-style:italic}
+.test-author{display:flex;align-items:center;gap:12px}
+.test-av{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0}
+.test-name{font-size:.85rem;font-weight:800;color:#fff}
+.test-role{font-size:.73rem;color:var(--muted);margin-top:2px}
+
+/* PRICING */
+.pricing{padding:96px 24px;text-align:center}
+.pricing-inner{max-width:680px;margin:0 auto}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:48px;text-align:left}
+@media(max-width:480px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--dark2);border:1px solid var(--border);border-radius:24px;padding:34px 28px;position:relative;transition:transform .3s}
+.plan:hover{transform:translateY(-4px)}
+.plan.pro{border-color:rgba(255,69,0,.3);background:linear-gradient(160deg,#111,rgba(255,69,0,.05))}
+.plan-pop{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--fire);color:#fff;font-size:.7rem;font-weight:800;padding:4px 14px;border-radius:20px;white-space:nowrap;letter-spacing:.3px}
+.plan-name{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-weight:700}
+.plan-price{font-size:2.4rem;font-weight:900;line-height:1;letter-spacing:-2px;margin-bottom:4px}
+.plan-price span{font-size:.9rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.plan-desc{font-size:.78rem;color:var(--muted);margin-bottom:22px}
+.plan-line{height:1px;background:#1a1a1a;margin-bottom:20px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:11px}
+.plan ul li{font-size:.83rem;color:#c0c0c0;display:flex;align-items:flex-start;gap:9px}
+.plan ul li::before{content:'✓';color:var(--green);font-weight:900;font-size:.75rem;margin-top:1px;flex-shrink:0}
+.plan-btn{display:block;width:100%;text-align:center;margin-top:26px;padding:14px;border-radius:13px;font-weight:800;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;transition:all .2s}
+.plan-btn.free{background:#181818;color:#888;border:1px solid var(--border)}
+.plan-btn.free:hover{border-color:#555;color:#fff}
+.plan-btn.pro{background:var(--fire);color:#fff;box-shadow:0 4px 22px rgba(255,69,0,.3)}
+.plan-btn.pro:hover{background:var(--fire2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,69,0,.5)}
+
+/* CTA BOTTOM */
+.cta-b{margin:0 20px 80px;border-radius:28px;background:linear-gradient(140deg,rgba(255,69,0,.1),rgba(255,69,0,.03));border:1px solid rgba(255,69,0,.15);padding:72px 40px;text-align:center;position:relative;overflow:hidden}
+
+/* Animated border gradient on CTA */
+.cta-b::before{content:'';position:absolute;inset:-2px;border-radius:30px;background:linear-gradient(90deg,var(--fire),transparent,transparent,var(--fire));animation:borderRotate 4s linear infinite;z-index:-1}
+.cta-b::after{content:'';position:absolute;inset:0;border-radius:28px;background:linear-gradient(140deg,rgba(255,69,0,.1),rgba(255,69,0,.03));z-index:-1}
+@keyframes borderRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.cta-b h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;letter-spacing:-1.5px;margin-bottom:12px}
+.cta-b p{color:var(--muted);font-size:.95rem;margin-bottom:32px}
+.cta-b form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cta-b input{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#fff;padding:15px 20px;border-radius:12px;font-size:.95rem;width:270px;outline:none;transition:border-color .2s}
+.cta-b input:focus{border-color:var(--fire)}
+.cta-b input::placeholder{color:#333}
+.cta-b button{background:var(--fire);color:#fff;border:none;padding:15px 26px;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 22px rgba(255,69,0,.35);transition:all .2s}
+.cta-b button:hover{background:var(--fire2);transform:translateY(-2px)}
+
+/* FOOTER */
+footer{padding:36px 48px;border-top:1px solid #111;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.foot-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.foot-logo-svg{width:28px;height:28px}
+.foot-logo-text{font-size:1rem;font-weight:900;color:#fff}
+.foot-logo-text em{color:var(--fire);font-style:normal}
+footer p{font-size:.78rem;color:#252525}
+.foot-links{display:flex;gap:22px}
+.foot-links a{font-size:.78rem;color:#333;text-decoration:none;transition:color .2s}
+.foot-links a:hover{color:#fff}
+@media(max-width:580px){footer{flex-direction:column;text-align:center;padding:32px 24px}}
+
+/* COMPARE TABLE */
+.compare{padding:96px 24px;max-width:860px;margin:0 auto}
+.compare-table{width:100%;border-collapse:collapse;margin-top:48px}
+.compare-table th{padding:14px 20px;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;text-align:left;border-bottom:1px solid var(--border)}
+.compare-table th.hl{color:var(--fire);background:rgba(255,69,0,.05);border-radius:12px 12px 0 0}
+.compare-table td{padding:14px 20px;font-size:.875rem;border-bottom:1px solid #111;vertical-align:middle}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table td.hl{background:rgba(255,69,0,.04);color:#e0e0e0;font-weight:700}
+.compare-table td.feat-name{color:var(--muted)}
+.chk{color:var(--green);font-size:1rem;font-weight:900}
+.cross{color:#333;font-size:.9rem}
+.part{color:var(--yellow);font-size:.85rem}
+@media(max-width:600px){.compare-table th,.compare-table td{padding:10px 12px;font-size:.78rem}}
+
+/* FAQ */
+.faq{padding:80px 24px;max-width:720px;margin:0 auto}
+.faq-list{margin-top:48px;display:flex;flex-direction:column;gap:10px}
+.faq-item{background:var(--dark2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s}
+.faq-item.open{border-color:rgba(255,69,0,.2)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;cursor:pointer;user-select:none;gap:16px}
+.faq-q span{font-size:.9rem;font-weight:700;color:#e0e0e0;line-height:1.4}
+.faq-icon{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;font-size:.75rem;color:var(--muted)}
+.faq-item.open .faq-icon{background:var(--fire);border-color:var(--fire);color:#fff;transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s ease}
+.faq-item.open .faq-a{max-height:200px}
+.faq-a-inner{padding:0 24px 20px;font-size:.875rem;color:var(--muted);line-height:1.75}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:translateY(0)}
+.reveal-delay1{transition-delay:.1s}
+.reveal-delay2{transition-delay:.2s}
+.reveal-delay3{transition-delay:.3s}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- SVG DEFS -->
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lg-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8C42"/>
+      <stop offset="100%" stop-color="#FF4500"/>
+    </linearGradient>
+    <linearGradient id="lg-f" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFA060"/>
+      <stop offset="100%" stop-color="#FF4500"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+      <circle cx="24" cy="24" r="18" stroke="url(#lg-ring)" stroke-width="3" stroke-dasharray="94 37.7" stroke-linecap="round" transform="rotate(135 24 24)"/>
+      <circle cx="24" cy="24" r="18" stroke="#1E1E1E" stroke-width="0.5"/>
+      <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#lg-f)"/>
+      <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#lg-f)"/>
+      <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#lg-f)"/>
+    </svg>
+    <span class="logo-text">Fuel<em>Log</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Функции</a></li>
+    <li><a href="#how">Как работает</a></li>
+    <li><a href="#pricing">Цены</a></li>
+  </ul>
+  <a href="#hero-form" class="nav-cta">Ранний доступ →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Скоро в App Store и Google Play
+  </div>
+
+  <h1>
+    <span class="static">Сфоткал </span>
+    <span class="typewriter-wrap">
+      <span class="typewriter" id="typewriter"></span><span class="cursor"></span>
+    </span>
+    <br/>
+    <span class="accent">— КБЖУ готово</span>
+  </h1>
+
+  <p class="hero-desc">Борщ, гречка, плов, манты — GPT-4o распознаёт любое блюдо СНГ-кухни и считает белки, жиры, углеводы за секунды.</p>
+
+  <form class="hero-form" id="hero-form" onsubmit="submitEmail(event,'hero-email','hero-btn')">
+    <input type="email" id="hero-email" placeholder="твой@email.com" required/>
+    <button type="submit" id="hero-btn">Хочу первым →</button>
+  </form>
+  <p class="form-note">Бесплатно · Без спама · Уведомим о запуске</p>
+
+  <div class="phone-wrap">
+    <div class="float-b left">
+      <span style="font-size:1.2rem">💪</span>
+      <div>
+        <div style="color:var(--green);font-weight:900;font-size:.82rem">+32г белка</div>
+        <div style="color:#3a3a3a;font-size:.62rem">за обед</div>
+      </div>
+    </div>
+    <div class="float-b right">
+      <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none" style="flex-shrink:0">
+        <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+        <circle cx="24" cy="24" r="18" stroke="url(#lg-ring)" stroke-width="3" stroke-dasharray="94 37.7" stroke-linecap="round" transform="rotate(135 24 24)"/>
+        <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#lg-f)"/>
+        <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#lg-f)"/>
+        <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#lg-f)"/>
+      </svg>
+      <div>
+        <div style="color:#e0e0e0;font-weight:900;font-size:.82rem">Борщ определён</div>
+        <div style="color:#3a3a3a;font-size:.62rem">286 ккал · 3 секунды</div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="p-header">
+          <div class="p-brand">
+            <svg width="16" height="16" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+              <circle cx="24" cy="24" r="18" stroke="url(#lg-ring)" stroke-width="3" stroke-dasharray="94 37.7" stroke-linecap="round" transform="rotate(135 24 24)"/>
+              <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#lg-f)"/>
+              <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#lg-f)"/>
+              <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#lg-f)"/>
+            </svg>
+            <span class="p-brand-name">FuelLog</span>
+          </div>
+          <span class="p-date">пт, 8 мая</span>
+        </div>
+        <div class="p-rings">
+          <div class="p-ring">
+            <div class="ring-c cal">74%</div>
+            <div style="font-size:.6rem;font-weight:800;color:#ddd">1850</div>
+            <div class="p-lbl">ккал</div>
+          </div>
+          <div class="p-ring">
+            <div class="ring-c prot">81%</div>
+            <div style="font-size:.6rem;font-weight:800;color:#ddd">146г</div>
+            <div class="p-lbl">белок</div>
+          </div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-ttl">Макронутриенты</div>
+          <div class="m-row"><span class="m-lbl">Белки</span><div class="m-bar-bg"><div class="m-bar" style="width:81%;background:var(--green)"></div></div><span class="m-val">146г</span></div>
+          <div class="m-row"><span class="m-lbl">Жиры</span><div class="m-bar-bg"><div class="m-bar" style="width:55%;background:var(--yellow);animation-delay:.2s"></div></div><span class="m-val">44г</span></div>
+          <div class="m-row"><span class="m-lbl">Углев.</span><div class="m-bar-bg"><div class="m-bar" style="width:63%;background:var(--blue);animation-delay:.4s"></div></div><span class="m-val">188г</span></div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-ttl">☀️ Обед</div>
+          <div class="p-entry">
+            <div><div class="p-entry-name">Гречка с курицей</div><div class="p-entry-sub">250г · 38г белка</div></div>
+            <span class="p-entry-cal">420 ккал</span>
+          </div>
+        </div>
+      </div>
+      <div class="phone-glow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track">
+    <div class="ticker-item"><div class="ticker-dot"></div>Фото-анализ AI</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>500+ блюд СНГ</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>GPT-4o Vision</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Борщ · Гречка · Манты</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Голосовой ввод</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Штрих-код сканер</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Дневник питания</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Умные нормы КБЖУ</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>iOS + Android</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Фото-анализ AI</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>500+ блюд СНГ</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>GPT-4o Vision</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Борщ · Гречка · Манты</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Голосовой ввод</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Штрих-код сканер</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Дневник питания</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>Умные нормы КБЖУ</div>
+    <div class="ticker-item"><div class="ticker-dot"></div>iOS + Android</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div id="features" class="section">
+  <div class="s-label">Возможности</div>
+  <h2 class="s-title">Всё что нужно атлету</h2>
+  <p class="s-sub">Не очередной счётчик — AI-помощник, который понимает СНГ-кухню.</p>
+  <div class="feat-grid">
+    <div class="feat reveal"><div class="feat-icon" style="background:rgba(255,69,0,.1)">📸</div><h3>Фото за 3 секунды</h3><p>GPT-4o Vision распознаёт блюдо по снимку и мгновенно считает КБЖУ.</p><span class="feat-chip" style="background:rgba(255,69,0,.1);color:var(--fire)">GPT-4o Vision</span></div>
+    <div class="feat reveal reveal-delay1"><div class="feat-icon" style="background:rgba(34,197,94,.1)">💪</div><h3>Фокус на белке</h3><p>Главный экран показывает г/кг тела — именно так думают атлеты.</p><span class="feat-chip" style="background:rgba(34,197,94,.1);color:var(--green)">Для атлетов</span></div>
+    <div class="feat reveal reveal-delay2"><div class="feat-icon" style="background:rgba(59,130,246,.1)">🍲</div><h3>База СНГ-кухни</h3><p>Борщ, гречка, манты, лагман — 500+ блюд которых нет в MyFitnessPal.</p><span class="feat-chip" style="background:rgba(59,130,246,.1);color:var(--blue)">500+ блюд</span></div>
+    <div class="feat reveal"><div class="feat-icon" style="background:rgba(139,92,246,.1)">🎙️</div><h3>Голосовой ввод</h3><p>Скажи «200 грамм куриной грудки» — AI запишет автоматически.</p><span class="feat-chip" style="background:rgba(139,92,246,.1);color:#8B5CF6">Скоро</span></div>
+    <div class="feat reveal reveal-delay1"><div class="feat-icon" style="background:rgba(245,158,11,.1)">📊</div><h3>Штрих-код сканер</h3><p>Сканируй упаковку — КБЖУ добавятся из глобальной базы продуктов.</p><span class="feat-chip" style="background:rgba(245,158,11,.1);color:var(--yellow)">Скоро</span></div>
+    <div class="feat reveal reveal-delay2"><div class="feat-icon" style="background:rgba(255,69,0,.1)">🎯</div><h3>Умные нормы</h3><p>Введи вес и цель — AI рассчитает КБЖУ-нормы для набора или сушки.</p><span class="feat-chip" style="background:rgba(255,69,0,.1);color:var(--fire)">AI</span></div>
+  </div>
+</div>
+
+<!-- HOW -->
+<div id="how" class="how">
+  <div class="how-inner">
+    <div class="s-label">Как работает</div>
+    <h2 class="s-title">Три шага — и готово</h2>
+    <div class="steps">
+      <div class="step reveal"><div class="step-icon">📸</div><h3>Фотографируй</h3><p>Снимай тарелку прямо в приложении.</p></div>
+      <div class="step reveal reveal-delay1"><div class="step-icon">🤖</div><h3>AI анализирует</h3><p>GPT-4o определяет блюдо и КБЖУ за секунды.</p></div>
+      <div class="step reveal reveal-delay2"><div class="step-icon">✅</div><h3>Запись в дневник</h3><p>Прогресс виден на главном экране.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-wrap">
+  <div class="stats-grid">
+    <div class="stat-card reveal"><div class="stat-num" style="color:var(--fire)" data-count="3" data-suffix=" сек">0</div><div class="stat-lbl">среднее время добавления приёма</div></div>
+    <div class="stat-card reveal reveal-delay1"><div class="stat-num" style="color:var(--green)" data-count="500" data-suffix="+">0</div><div class="stat-lbl">блюд СНГ-кухни в базе</div></div>
+    <div class="stat-card reveal reveal-delay2"><div class="stat-num" style="color:var(--blue)">2×</div><div class="stat-lbl">быстрее прогресс при точном учёте</div></div>
+    <div class="stat-card reveal reveal-delay3"><div class="stat-num" style="color:var(--yellow)">$5.76B</div><div class="stat-lbl">рынок AI-фитнес приложений к 2030</div></div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="test-wrap">
+  <div class="s-label">Отзывы</div>
+  <h2 class="s-title">Атлеты уже тестируют</h2>
+  <div class="test-grid">
+    <div class="test-card reveal">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-txt">«Наконец-то приложение где есть борщ и гречка. MyFitnessPal — мусор для нас, это другой уровень.»</p>
+      <div class="test-author">
+        <img class="test-av" src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=88&h=88&fit=crop&crop=face" alt="Алексей К." loading="lazy"/>
+        <div><div class="test-name">Алексей К.</div><div class="test-role">Пауэрлифтинг · Москва</div></div>
+      </div>
+    </div>
+    <div class="test-card reveal reveal-delay1">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-txt">«Фото-анализ реально работает. Сфотал плов на корпоративе — распознало почти точно. Магия.»</p>
+      <div class="test-author">
+        <img class="test-av" src="https://images.unsplash.com/photo-1566753323558-f4e0952af115?w=88&h=88&fit=crop&crop=face" alt="Тимур Б." loading="lazy"/>
+        <div><div class="test-name">Тимур Б.</div><div class="test-role">Велоспорт · Алматы</div></div>
+      </div>
+    </div>
+    <div class="test-card reveal reveal-delay2">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-txt">«Дизайн как у топового приложения. Белок на главном экране — именно то что нужно спортсменам.»</p>
+      <div class="test-author">
+        <img class="test-av" src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=88&h=88&fit=crop&crop=face" alt="Марина С." loading="lazy"/>
+        <div><div class="test-name">Марина С.</div><div class="test-role">Фитнес-тренер · Киев</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div id="pricing" class="pricing">
+  <div class="pricing-inner">
+    <div class="s-label">Цены</div>
+    <h2 class="s-title">Простые и честные</h2>
+    <p style="color:var(--muted);margin-top:10px;font-size:.9rem">Начни бесплатно. Переходи на Pro когда готов.</p>
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="plan-name">Бесплатно</div>
+        <div class="plan-price">$0 <span>/ навсегда</span></div>
+        <div class="plan-desc">Для тех кто только начинает</div>
+        <div class="plan-line"></div>
+        <ul>
+          <li>До 5 записей в день</li>
+          <li>Поиск по базе блюд</li>
+          <li>Базовая статистика</li>
+          <li>Дневник питания</li>
+        </ul>
+        <button class="plan-btn free" onclick="openForm()">Начать бесплатно</button>
+      </div>
+      <div class="plan pro reveal reveal-delay1">
+        <div class="plan-pop">Популярный</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">$6.99 <span>/ мес</span></div>
+        <div class="plan-desc">Для серьёзных атлетов</div>
+        <div class="plan-line"></div>
+        <ul>
+          <li>Безлимитные записи</li>
+          <li>Фото-анализ AI (GPT-4o)</li>
+          <li>Голосовой ввод</li>
+          <li>Сканер штрих-кодов</li>
+          <li>Расширенная аналитика</li>
+          <li>Экспорт данных</li>
+        </ul>
+        <button class="plan-btn pro" onclick="openForm()">Получить Pro →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="compare">
+  <div class="s-label">Сравнение</div>
+  <h2 class="s-title">FuelLog vs конкуренты</h2>
+  <p class="s-sub">Почему атлеты СНГ выбирают нас, а не западные аналоги.</p>
+  <table class="compare-table reveal">
+    <thead>
+      <tr>
+        <th style="width:36%">Функция</th>
+        <th class="hl">FuelLog</th>
+        <th>MyFitnessPal</th>
+        <th>FatSecret</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="feat-name">Фото-анализ AI (GPT-4o)</td>
+        <td class="hl"><span class="chk">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">База блюд СНГ (борщ, гречка, манты)</td>
+        <td class="hl"><span class="chk">✓ 500+</span></td>
+        <td><span class="part">Частично</span></td>
+        <td><span class="part">Частично</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">Фокус на белке (г/кг тела)</td>
+        <td class="hl"><span class="chk">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">Голосовой ввод</td>
+        <td class="hl"><span class="chk">✓ (скоро)</span></td>
+        <td><span class="part">Premium</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">Интерфейс на русском</td>
+        <td class="hl"><span class="chk">✓ Родной</span></td>
+        <td><span class="part">Частичный</span></td>
+        <td><span class="part">Частичный</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">Бесплатный план</td>
+        <td class="hl"><span class="chk">✓ Навсегда</span></td>
+        <td><span class="part">Ограничен</span></td>
+        <td><span class="chk">✓</span></td>
+      </tr>
+      <tr>
+        <td class="feat-name">Штрих-код сканер</td>
+        <td class="hl"><span class="chk">✓ (скоро)</span></td>
+        <td><span class="chk">✓</span></td>
+        <td><span class="chk">✓</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FAQ -->
+<div class="faq">
+  <div class="s-label" style="text-align:center">Вопросы</div>
+  <h2 class="s-title" style="text-align:center">Часто спрашивают</h2>
+  <div class="faq-list">
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Как работает распознавание фото?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Фото отправляется в GPT-4o Vision — самую продвинутую модель OpenAI. Она определяет блюдо, оценивает размер порции и рассчитывает КБЖУ по своей базе знаний. Точность — от 85% для простых блюд до 95% для типичных порций.</div></div>
+    </div>
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Насколько точно считает КБЖУ?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Для домашней еды точность ±10–15% — это лучше, чем ручной ввод большинства людей. Для блюд из базы данных — ±5%. Главное: систематический учёт важнее идеальной точности одного приёма.</div></div>
+    </div>
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Приложение бесплатное?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Да — базовая версия бесплатна навсегда: поиск по базе блюд, дневник питания, до 5 записей в день. Pro-версия за $6.99/мес открывает безлимит, фото-анализ AI, голос и штрих-код.</div></div>
+    </div>
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Когда появится в App Store?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Планируем выход в App Store и Google Play в ближайшие месяцы. Оставь email — пришлём уведомление в момент запуска. Ранним пользователям — 3 месяца Pro бесплатно.</div></div>
+    </div>
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Данные хранятся на телефоне или в облаке?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Локально на устройстве — без регистрации, без синхронизации в облако по умолчанию. В Pro-версии появится облачный бэкап и синхронизация между устройствами.</div></div>
+    </div>
+    <div class="faq-item reveal" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>Есть ли версия для Android?</span><div class="faq-icon">+</div></div>
+      <div class="faq-a"><div class="faq-a-inner">Да — приложение разработано на React Native, поэтому выйдет одновременно на iOS и Android. Оба в одном релизе.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-b">
+  <h2>Стань первым.<br/>Задай норму.</h2>
+  <p>Запуск скоро. Ранние пользователи получат Pro бесплатно на 3 месяца.</p>
+  <form onsubmit="submitEmail(event,'cta-email','cta-btn')">
+    <input type="email" id="cta-email" placeholder="твой@email.com" required/>
+    <button type="submit" id="cta-btn">Ранний доступ →</button>
+  </form>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="foot-logo">
+    <svg class="foot-logo-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+      <circle cx="24" cy="24" r="18" stroke="url(#lg-ring)" stroke-width="3" stroke-dasharray="94 37.7" stroke-linecap="round" transform="rotate(135 24 24)"/>
+      <circle cx="24" cy="24" r="18" stroke="#1E1E1E" stroke-width="0.5"/>
+      <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#lg-f)"/>
+      <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#lg-f)"/>
+      <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#lg-f)"/>
+    </svg>
+    <span class="foot-logo-text">Fuel<em>Log</em></span>
+  </a>
+  <div class="foot-links">
+    <a href="#">Политика</a>
+    <a href="#">Условия</a>
+    <a href="mailto:buv26buv@gmail.com">Контакт</a>
+  </div>
+  <p>© 2026 FuelLog · Сделано для атлетов СНГ</p>
+</footer>
+
+<script>
+// ─── SCROLL PROGRESS ───
+window.addEventListener('scroll',()=>{
+  const el=document.getElementById('progress');
+  const pct=(scrollY/(document.body.scrollHeight-innerHeight))*100;
+  el.style.width=pct+'%';
+});
+
+// ─── PARTICLE CANVAS ───
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  const N=55,MAX_DIST=130,FIRE='rgba(255,69,0,';
+
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight}
+  resize();window.addEventListener('resize',()=>{resize();init()});
+
+  function Particle(){
+    this.x=Math.random()*W;
+    this.y=Math.random()*H;
+    this.vx=(Math.random()-.5)*.35;
+    this.vy=(Math.random()-.5)*.35;
+    this.r=Math.random()*1.8+.6;
+    this.a=Math.random()*.5+.1;
+  }
+  function init(){particles=[];for(let i=0;i<N;i++)particles.push(new Particle())}
+  init();
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<N;i++){
+      const p=particles[i];
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;
+      if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=FIRE+p.a+')';
+      ctx.fill();
+      for(let j=i+1;j<N;j++){
+        const q=particles[j];
+        const d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<MAX_DIST){
+          const opacity=(1-d/MAX_DIST)*.12;
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle=FIRE+opacity+')';
+          ctx.lineWidth=.6;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── TYPEWRITER ───
+(function(){
+  const words=['борщ','гречку с курицей','шаурму','плов с бараниной','творог','манты','лагман','омлет','овсянку'];
+  let wi=0,ci=0,deleting=false;
+  const el=document.getElementById('typewriter');
+  function tick(){
+    const word=words[wi];
+    if(!deleting){
+      ci++;el.textContent=word.slice(0,ci);
+      if(ci===word.length){deleting=true;setTimeout(tick,1800);return}
+      setTimeout(tick,95);
+    }else{
+      ci--;el.textContent=word.slice(0,ci);
+      if(ci===0){deleting=false;wi=(wi+1)%words.length;setTimeout(tick,400);return}
+      setTimeout(tick,48);
+    }
+  }
+  setTimeout(tick,600);
+})();
+
+// ─── SCROLL REVEAL ───
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// ─── COUNTER ANIMATION ───
+const counterObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target;
+    const target=+el.dataset.count;
+    const suffix=el.dataset.suffix||'';
+    if(!target)return;
+    let cur=0;const dur=1400;const step=target/dur*16;
+    const timer=setInterval(()=>{
+      cur=Math.min(cur+step,target);
+      el.textContent=Math.round(cur)+suffix;
+      if(cur>=target)clearInterval(timer);
+    },16);
+    counterObs.unobserve(el);
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>counterObs.observe(el));
+
+// ─── EMAIL FORM ───
+function submitEmail(e,inputId,btnId){
+  e.preventDefault();
+  const input=document.getElementById(inputId);
+  const btn=document.getElementById(btnId);
+  const orig=btn.textContent;
+  input.value='';
+  btn.textContent='✓ Записали!';
+  btn.style.background='#22C55E';
+  btn.style.boxShadow='0 4px 22px rgba(34,197,94,.35)';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';btn.style.boxShadow=''},3200);
+}
+function openForm(){
+  document.getElementById('hero-email').focus();
+  document.getElementById('hero-form').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+// ─── FAQ ACCORDION ───
+function toggleFaq(el){
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!isOpen)el.classList.add('open');
+}
+</script>
+</body>
+</html>

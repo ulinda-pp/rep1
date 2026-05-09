@@ -1,0 +1,37 @@
+# Секреты — никогда не пушить
+.env
+.env.local
+.env*.local
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.mobileprovision
+
+# Зависимости
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Expo / React Native
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+.kotlin/
+
+# iOS / Android (генерируются)
+/ios
+/android
+
+# Vercel
+.vercel/
+
+# Система
+.DS_Store
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tsbuildinfo

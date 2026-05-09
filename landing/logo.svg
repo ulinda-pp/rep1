@@ -1,0 +1,28 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8C42"/>
+      <stop offset="100%" stop-color="#FF4500"/>
+    </linearGradient>
+    <linearGradient id="f-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFA060"/>
+      <stop offset="100%" stop-color="#FF4500"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark base -->
+  <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+  <!-- Gauge arc — 270° ring, open at bottom-left -->
+  <circle cx="24" cy="24" r="18"
+    stroke="url(#ring-grad)" stroke-width="3"
+    stroke-dasharray="94 37.7"
+    stroke-linecap="round"
+    transform="rotate(135 24 24)"/>
+  <!-- Thin inner ring -->
+  <circle cx="24" cy="24" r="18" stroke="#1E1E1E" stroke-width="0.5"/>
+  <!-- F lettermark — vertical bar -->
+  <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#f-grad)"/>
+  <!-- F top bar -->
+  <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#f-grad)"/>
+  <!-- F middle bar (shorter) -->
+  <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#f-grad)"/>
+</svg>

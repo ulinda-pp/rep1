@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FuelLog — Статус разработки</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0A0A0A; color: #fff; font-family: -apple-system, 'Segoe UI', sans-serif; padding: 32px 24px; }
+  h1 { font-size: 28px; font-weight: 900; color: #FF4500; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .sub { color: #555; font-size: 14px; margin-bottom: 32px; }
+  .section { background: #141414; border: 1px solid #1E1E1E; border-radius: 20px; padding: 24px; margin-bottom: 20px; }
+  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 16px; }
+  .item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1A1A1A; }
+  .item:last-child { border-bottom: none; }
+  .badge { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .done { background: #22C55E20; color: #22C55E; border: 1px solid #22C55E40; }
+  .in-progress { background: #FF450020; color: #FF4500; border: 1px solid #FF450040; }
+  .planned { background: #1E1E1E; color: #555; border: 1px solid #2A2A2A; }
+  .item-text { font-size: 14px; color: #ccc; }
+  .item-sub { font-size: 12px; color: #555; margin-top: 3px; }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .tag { font-size: 11px; color: #888; background: #1A1A1A; border: 1px solid #2A2A2A; padding: 4px 10px; border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: #0F0F0F; border: 1px solid #1E1E1E; border-radius: 14px; padding: 16px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 900; }
+  .stat-label { font-size: 11px; color: #555; margin-top: 4px; }
+  .cal { color: #FF4500; }
+  .pro { color: #22C55E; }
+  .fat { color: #F59E0B; }
+  .carb { color: #3B82F6; }
+</style>
+</head>
+<body>
+
+<h1>🔥 FuelLog</h1>
+<p class="sub">AI-счётчик калорий для атлетов — Статус разработки</p>
+
+<div class="section">
+  <div class="section-title">Стек технологий</div>
+  <div class="stack">
+    <span class="tag">Expo 54 + Router v6</span>
+    <span class="tag">TypeScript Strict</span>
+    <span class="tag">Zustand + AsyncStorage</span>
+    <span class="tag">FastAPI + Python</span>
+    <span class="tag">Supabase PostgreSQL</span>
+    <span class="tag">GPT-4o Vision (Demo)</span>
+    <span class="tag">Railway (Backend)</span>
+    <span class="tag">Vercel (Landing)</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">✅ Завершено</div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Онбординг с авто-роутингом</div>
+      <div class="item-sub">4 шага: приветствие → тело → цель → активность. Автоматически рассчитывает КБЖУ-нормы. Перенаправляет при первом запуске.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Персистенция данных (AsyncStorage)</div>
+      <div class="item-sub">Профиль и дневник сохраняются между перезапусками приложения через Zustand Persist.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Поиск блюд по базе СНГ</div>
+      <div class="item-sub">Реальный запрос к Railway backend → Supabase. 15+ блюд (гречка, курица, творог, борщ и др.).</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Фото-анализ AI (демо-режим)</div>
+      <div class="item-sub">GPT-4o Vision интегрирован. Демо-режим работает без пополнения OpenAI — реалистичные ответы.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Выбор приёма пищи</div>
+      <div class="item-sub">При добавлении еды выбирается завтрак / обед / ужин / перекус. Отображается в дневнике.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Дневник с реальными данными</div>
+      <div class="item-sub">Показывает калории, белки, жиры, углеводы за сегодня. Удаление записи по долгому нажатию.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Профиль: сброс, редактирование</div>
+      <div class="item-sub">Кнопки «Изменить профиль» и «Сбросить профиль» с подтверждением.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Dashboard: жиры и углеводы</div>
+      <div class="item-sub">Макробары на главном экране теперь показывают реальные данные из дневника. Цели рассчитываются по КБЖУ-профилю.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Backend + Supabase на Railway</div>
+      <div class="item-sub">FastAPI задеплоен на Railway. Supabase с 15 продуктами. Эндпоинты: /foods/search, /ai/analyze-photo.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge done">ГОТОВО</span>
+    <div>
+      <div class="item-text">Лендинг на Vercel</div>
+      <div class="item-sub">Статичная HTML-страница задеплоена на Vercel.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🔄 Следующий уровень</div>
+
+  <div class="item">
+    <span class="badge in-progress">ВАЖНО</span>
+    <div>
+      <div class="item-text">Включить реальный OpenAI</div>
+      <div class="item-sub">Пополнить баланс → в ai_service.py поменять DEMO_MODE = False</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge planned">ПЛАН</span>
+    <div>
+      <div class="item-text">Expo Camera — реальная съёмка</div>
+      <div class="item-sub">Установить expo-camera, добавить съёмку и отправку реального фото в AI</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge planned">ПЛАН</span>
+    <div>
+      <div class="item-text">Штрих-код сканер</div>
+      <div class="item-sub">expo-barcode-scanner + Open Food Facts API</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge planned">ПЛАН</span>
+    <div>
+      <div class="item-text">Apple Health / Google Fit</div>
+      <div class="item-sub">Синхронизация шагов и активности</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <span class="badge planned">ПЛАН</span>
+    <div>
+      <div class="item-text">App Store / Google Play</div>
+      <div class="item-sub">Требуется Apple Developer ($99/год) + EAS Build</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Деплой</div>
+  <div class="item">
+    <span class="badge done">LIVE</span>
+    <div>
+      <div class="item-text">Backend API</div>
+      <div class="item-sub">https://fuellog-backend-production.up.railway.app</div>
+    </div>
+  </div>
+  <div class="item">
+    <span class="badge done">LIVE</span>
+    <div>
+      <div class="item-text">Лендинг</div>
+      <div class="item-sub">Vercel (статичный HTML)</div>
+    </div>
+  </div>
+  <div class="item">
+    <span class="badge in-progress">DEV</span>
+    <div>
+      <div class="item-text">Мобильное приложение</div>
+      <div class="item-sub">Expo Go — запусти: npx expo start --clear</div>
+    </div>
+  </div>
+</div>
+
+<p style="color:#2A2A2A; font-size:11px; text-align:center; margin-top:32px;">Обновлено: 2026-05-08</p>
+
+</body>
+</html>

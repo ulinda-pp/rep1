@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FuelLog — Маркетинговые материалы</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e0e0e0; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #1a1a1a, #111); border-bottom: 1px solid #2a2a2a; padding: 24px 40px; display: flex; align-items: center; gap: 16px; }
+  .logo-svg { width: 44px; height: 44px; }
+  .header-title { font-size: 22px; font-weight: 700; color: #fff; }
+  .header-sub { font-size: 13px; color: #666; margin-top: 2px; }
+  .status-badge { margin-left: auto; background: #1a3a1a; color: #4ade80; border: 1px solid #2a5a2a; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 48px; }
+  .summary-card { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 20px; position: relative; overflow: hidden; transition: border-color .2s; }
+  .summary-card:hover { border-color: #444; }
+  .summary-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .card-mkt1::before { background: linear-gradient(90deg, #FF4500, #FF8C42); }
+  .card-mkt2::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+  .card-mkt3::before { background: linear-gradient(90deg, #06b6d4, #0ea5e9); }
+  .card-mkt4::before { background: linear-gradient(90deg, #10b981, #34d399); }
+  .card-num { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .card-mkt1 .card-num { color: #FF8C42; }
+  .card-mkt2 .card-num { color: #8b5cf6; }
+  .card-mkt3 .card-num { color: #0ea5e9; }
+  .card-mkt4 .card-num { color: #34d399; }
+  .card-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .card-desc { font-size: 12px; color: #888; line-height: 1.5; margin-bottom: 14px; }
+  .card-count { font-size: 28px; font-weight: 800; color: #fff; }
+  .card-count span { font-size: 12px; color: #666; font-weight: 400; }
+  .done-chip { display: inline-flex; align-items: center; gap: 5px; background: #1a2a1a; color: #4ade80; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; margin-top: 12px; }
+  .done-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+  h2 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #222; }
+  h2 span { font-size: 12px; font-weight: 500; color: #666; margin-left: 8px; }
+
+  .agent-block { margin-bottom: 48px; }
+
+  /* MKT-1 */
+  .pain-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  .pain-item { background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px 16px; }
+  .pain-label { font-size: 11px; color: #FF8C42; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .pain-text { font-size: 13px; color: #ccc; line-height: 1.4; }
+
+  .competitor-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .competitor-table th { background: #1a1a1a; color: #888; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  .competitor-table td { padding: 10px 14px; border-bottom: 1px solid #1e1e1e; color: #ccc; }
+  .competitor-table tr:hover td { background: #141414; }
+  .tag-bad { background: #2a1a1a; color: #f87171; border-radius: 6px; padding: 2px 8px; font-size: 11px; }
+  .tag-ok { background: #1a2a1a; color: #4ade80; border-radius: 6px; padding: 2px 8px; font-size: 11px; }
+
+  /* MKT-2 */
+  .text-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 7px 14px; font-size: 13px; color: #888; cursor: pointer; transition: all .15s; }
+  .tab.active { background: #2a1a0a; border-color: #FF4500; color: #FF8C42; }
+  .text-content { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 20px; }
+  .text-block { display: none; }
+  .text-block.active { display: block; }
+  .text-row { margin-bottom: 16px; }
+  .text-row label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 6px; }
+  .text-row .value { font-size: 14px; color: #e0e0e0; line-height: 1.5; }
+  .keyword-pill { display: inline-block; background: #1a1a2a; border: 1px solid #2a2a4a; color: #818cf8; border-radius: 6px; padding: 3px 8px; font-size: 12px; margin: 2px; }
+
+  /* MKT-3 */
+  .content-calendar { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .content-calendar th { background: #1a1a1a; color: #666; font-weight: 600; padding: 8px 12px; text-align: left; border-bottom: 1px solid #2a2a2a; white-space: nowrap; }
+  .content-calendar td { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; color: #ccc; vertical-align: top; }
+  .content-calendar tr:hover td { background: #141414; }
+  .format-reels { background: #1a1a2a; color: #818cf8; border-radius: 5px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+  .format-stories { background: #1a2a1a; color: #4ade80; border-radius: 5px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+  .format-post { background: #2a1a1a; color: #f87171; border-radius: 5px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+  .format-carousel { background: #2a2a1a; color: #fbbf24; border-radius: 5px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+  .show-more { background: none; border: 1px solid #2a2a2a; color: #666; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%; margin-top: 12px; transition: all .15s; }
+  .show-more:hover { border-color: #444; color: #aaa; }
+
+  /* MKT-4 */
+  .seo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .seo-check { background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px; }
+  .seo-check-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 12px; }
+  .seo-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; font-size: 13px; color: #ccc; line-height: 1.4; }
+  .seo-item.good::before { content: '✅'; flex-shrink: 0; }
+  .seo-item.warn::before { content: '🔴'; flex-shrink: 0; }
+  .seo-item.mid::before { content: '🟡'; flex-shrink: 0; }
+  .seo-item.low::before { content: '🟢'; flex-shrink: 0; }
+
+  .kw-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kw-table th { background: #1a1a1a; color: #666; font-weight: 600; padding: 8px 12px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  .kw-table td { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; color: #ccc; }
+  .kw-table tr:hover td { background: #141414; }
+  .comp-high { color: #f87171; font-weight: 600; }
+  .comp-med { color: #fbbf24; font-weight: 600; }
+  .comp-low { color: #4ade80; font-weight: 600; }
+
+  .code-block { background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 10px; padding: 16px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #a8ff78; overflow-x: auto; line-height: 1.6; margin: 12px 0; }
+
+  .ph-timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+  .ph-week { background: #141414; border: 1px solid #2a2a2a; border-radius: 10px; padding: 14px; }
+  .ph-week-title { font-size: 12px; font-weight: 700; color: #06b6d4; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .ph-task { font-size: 12px; color: #aaa; padding: 4px 0; border-bottom: 1px solid #1a1a1a; line-height: 1.4; }
+  .ph-task:last-child { border-bottom: none; }
+
+  .influencer-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .influencer-table th { background: #1a1a1a; color: #666; font-weight: 600; padding: 8px 12px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  .influencer-table td { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; color: #ccc; }
+
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ref-table th { background: #1a1a1a; color: #666; font-weight: 600; padding: 8px 12px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  .ref-table td { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; color: #ccc; }
+  .bonus-pill { background: #2a1a0a; color: #FB923C; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+
+  .section-note { font-size: 12px; color: #555; margin-top: 8px; padding: 10px 14px; background: #111; border-radius: 8px; border-left: 3px solid #333; }
+
+  @media (max-width: 768px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .seo-grid { grid-template-columns: 1fr; }
+    .ph-timeline { grid-template-columns: repeat(2, 1fr); }
+    .pain-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <defs>
+      <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF8C42"/><stop offset="100%" stop-color="#FF4500"/></linearGradient>
+      <linearGradient id="fg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFA060"/><stop offset="100%" stop-color="#FF4500"/></linearGradient>
+    </defs>
+    <rect width="48" height="48" rx="14" fill="#0F0F0F"/>
+    <circle cx="24" cy="24" r="18" stroke="url(#rg)" stroke-width="3" stroke-dasharray="94 37.7" stroke-linecap="round" transform="rotate(135 24 24)"/>
+    <rect x="15" y="13" width="4.5" height="22" rx="2.2" fill="url(#fg)"/>
+    <rect x="15" y="13" width="16" height="4.5" rx="2.2" fill="url(#fg)"/>
+    <rect x="15" y="21.5" width="12" height="4" rx="2" fill="url(#fg)"/>
+  </svg>
+  <div>
+    <div class="header-title">FuelLog — Маркетинговые материалы</div>
+    <div class="header-sub">4 агента · Все задачи выполнены · 2026-05-08</div>
+  </div>
+  <div class="status-badge">✓ 4/4 готово</div>
+</header>
+
+<div class="container">
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card card-mkt1">
+      <div class="card-num">Mkt-1 · Аналитик</div>
+      <div class="card-title">Анализ конкурентов</div>
+      <div class="card-desc">TOP-15 конкурентов, боли пользователей, возможности</div>
+      <div class="card-count">15 <span>конкурентов</span></div>
+      <div class="done-chip"><div class="done-dot"></div>Готово</div>
+    </div>
+    <div class="summary-card card-mkt2">
+      <div class="card-num">Mkt-2 · Копирайтер</div>
+      <div class="card-title">Тексты для магазинов</div>
+      <div class="card-desc">App Store, Google Play, Product Hunt, Email-цепочка</div>
+      <div class="card-count">4 <span>платформы</span></div>
+      <div class="done-chip"><div class="done-dot"></div>Готово</div>
+    </div>
+    <div class="summary-card card-mkt3">
+      <div class="card-num">Mkt-3 · Growth</div>
+      <div class="card-title">Контент-план 30 дней</div>
+      <div class="card-desc">Instagram, Telegram, Product Hunt, инфлюенсеры, рефералы</div>
+      <div class="card-count">30 <span>дней контента</span></div>
+      <div class="done-chip"><div class="done-dot"></div>Готово</div>
+    </div>
+    <div class="summary-card card-mkt4">
+      <div class="card-num">Mkt-4 · SEO/ASO</div>
+      <div class="card-title">SEO-отчёт</div>
+      <div class="card-desc">Ключевые слова, GA4, schema.org, Core Web Vitals</div>
+      <div class="card-count">20 <span>ключевых слов</span></div>
+      <div class="done-chip"><div class="done-dot"></div>Готово</div>
+    </div>
+  </div>
+
+  <!-- MKT-1 -->
+  <div class="agent-block">
+    <h2>Mkt-1 — Анализ конкурентов <span>01-анализ-конкурентов.md</span></h2>
+
+    <div class="pain-grid">
+      <div class="pain-item">
+        <div class="pain-label">Кластер 1</div>
+        <div class="pain-text">База продуктов не включает СНГ-блюда — борщ, гречка, манты, плов не находятся</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">Кластер 2</div>
+        <div class="pain-text">Нет расчёта белка в г/кг тела — только абсолютные значения, не релевантные атлетам</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">Кластер 3</div>
+        <div class="pain-text">Ручной ввод слишком долгий — 3-5 минут на один приём пищи</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">Кластер 4</div>
+        <div class="pain-text">Ключевые функции только в платной подписке — freemium-барьер слишком рано</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">Кластер 5</div>
+        <div class="pain-text">Нет учёта типа спорта — марафонец и пауэрлифтер получают одинаковые нормы</div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">Кластер 6</div>
+        <div class="pain-text">AI-сканирование некорректно для ресторанных блюд и нетипичной еды СНГ</div>
+      </div>
+    </div>
+
+    <table class="competitor-table">
+      <thead><tr><th>Конкурент</th><th>Сильная сторона</th><th>Слабость для СНГ</th></tr></thead>
+      <tbody>
+        <tr><td>MyFitnessPal</td><td>180М+ пользователей, огромная база</td><td><span class="tag-bad">Нет СНГ-блюд</span></td></tr>
+        <tr><td>FatSecret</td><td>Бесплатный, есть RU-интерфейс</td><td><span class="tag-bad">Нет фото-анализа</span></td></tr>
+        <tr><td>Yazio</td><td>Красивый UX, планы питания</td><td><span class="tag-bad">Мало СНГ-блюд</span></td></tr>
+        <tr><td>Lifesum</td><td>Хороший дизайн</td><td><span class="tag-bad">Платный, нет СНГ</span></td></tr>
+        <tr><td>Cronometer</td><td>Детальные микронутриенты</td><td><span class="tag-bad">Сложен, без AI-фото</span></td></tr>
+        <tr><td>FuelLog</td><td>GPT-4o фото, 500+ СНГ-блюд, г/кг</td><td><span class="tag-ok">Наше УТП</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-note">Полный отчёт: 7 закрытых возможностей, 7 JTBD-историй, таблица из 15 конкурентов — в файле 01-анализ-конкурентов.md</div>
+  </div>
+
+  <!-- MKT-2 -->
+  <div class="agent-block">
+    <h2>Mkt-2 — Тексты для магазинов <span>02-тексты-app-store.md</span></h2>
+
+    <div class="text-tabs">
+      <div class="tab active" onclick="showTab('ios')">App Store (iOS)</div>
+      <div class="tab" onclick="showTab('android')">Google Play</div>
+      <div class="tab" onclick="showTab('ph')">Product Hunt</div>
+      <div class="tab" onclick="showTab('email')">Email-цепочка</div>
+    </div>
+
+    <div class="text-content">
+      <div class="text-block active" id="tab-ios">
+        <div class="text-row">
+          <label>Название (≤30 символов)</label>
+          <div class="value"><strong>FuelLog — Калории для атлетов</strong></div>
+        </div>
+        <div class="text-row">
+          <label>Subtitle (≤30 символов)</label>
+          <div class="value">Фото → макросы за 3 секунды</div>
+        </div>
+        <div class="text-row">
+          <label>Keywords (96/100 символов)</label>
+          <div class="value">
+            <span class="keyword-pill">счётчик</span><span class="keyword-pill">белок</span><span class="keyword-pill">макросы</span><span class="keyword-pill">похудение</span><span class="keyword-pill">диета</span><span class="keyword-pill">рацион</span><span class="keyword-pill">КБЖУ</span><span class="keyword-pill">бжу</span><span class="keyword-pill">еда</span><span class="keyword-pill">спорт</span><span class="keyword-pill">тренировки</span><span class="keyword-pill">гречка</span><span class="keyword-pill">борщ</span>
+          </div>
+        </div>
+        <div class="text-row">
+          <label>Превью (первые 3 строки)</label>
+          <div class="value">Сфотографируй тарелку — FuelLog считает калории и белок за 3 секунды.<br>База 500+ блюд СНГ: борщ, гречка, манты, творог — всё уже внутри.<br>Создан для атлетов: показывает белок в г/кг твоего тела.</div>
+        </div>
+      </div>
+
+      <div class="text-block" id="tab-android">
+        <div class="text-row">
+          <label>Short description (≤80 символов)</label>
+          <div class="value"><strong>Считай калории фото за 3 сек. База 500+ блюд СНГ. Для атлетов.</strong></div>
+        </div>
+        <div class="text-row">
+          <label>Ключевое отличие от iOS-версии</label>
+          <div class="value">Более прямолинейный язык, акцент на скорости и базе данных, упрощённые буллеты</div>
+        </div>
+      </div>
+
+      <div class="text-block" id="tab-ph">
+        <div class="text-row">
+          <label>Tagline (≤60 символов)</label>
+          <div class="value"><strong>AI calorie tracker that knows borscht and buckwheat.</strong></div>
+        </div>
+        <div class="text-row">
+          <label>Короткое описание (≤260 символов)</label>
+          <div class="value">FuelLog uses GPT-4o Vision to analyze your meal in 3 seconds and show protein per kg of body weight. Database of 500+ CIS dishes. Built for athletes who train 3-5x/week.</div>
+        </div>
+        <div class="section-note">Maker comment на день запуска (250-400 слов) — готов в файле. Написан от первого лица основателя.</div>
+      </div>
+
+      <div class="text-block" id="tab-email">
+        <div class="text-row">
+          <label>Письмо 1 — сразу после регистрации</label>
+          <div class="value">«Добро пожаловать в FuelLog. Вот с чего начать.» — 3 действия: параметры, первое фото, белок в г/кг</div>
+        </div>
+        <div class="text-row">
+          <label>Письмо 2 — день 3</label>
+          <div class="value">«Ты набираешь достаточно белка?» — недельный график + 3 лайфхака для добора протеина</div>
+        </div>
+        <div class="text-row">
+          <label>Письмо 3 — день 7</label>
+          <div class="value">«Одна неделя. Что дальше?» — итоги первой недели + конвертация в Pro</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MKT-3 -->
+  <div class="agent-block">
+    <h2>Mkt-3 — Контент-план 30 дней <span>03-контент-план-30-дней.md</span></h2>
+
+    <table class="content-calendar">
+      <thead>
+        <tr><th>День</th><th>Формат</th><th>Тема</th><th>Хук</th><th>Цель</th></tr>
+      </thead>
+      <tbody id="calendar-body">
+        <tr><td>1</td><td><span class="format-reels">Reels</span></td><td>Зачем атлету считать калории?</td><td>«Ты тренируешься, но прогресса нет — вот почему»</td><td>Охват</td></tr>
+        <tr><td>2</td><td><span class="format-stories">Stories</span></td><td>Опрос: как считаешь КБЖУ?</td><td>—</td><td>Вовлечение</td></tr>
+        <tr><td>3</td><td><span class="format-carousel">Карусель</span></td><td>5 ошибок в питании спортсменов</td><td>«Ошибка, которую делает 9 из 10 атлетов»</td><td>Сохранения</td></tr>
+        <tr><td>5</td><td><span class="format-post">Пост</span></td><td>История создателя FuelLog</td><td>«Я потерял 8 месяцев прогресса из-за одной ошибки»</td><td>Доверие</td></tr>
+        <tr><td>7</td><td><span class="format-reels">Reels</span></td><td>Как AI считает калории по фото</td><td>«Снял тарелку — уже знаю макросы»</td><td>Демо</td></tr>
+        <tr><td>10</td><td><span class="format-post">Пост</span></td><td>Отзыв бета-тестера</td><td>«Я попробовал 12 приложений — вот что нашёл»</td><td>Доверие</td></tr>
+        <tr id="row-more-1" style="display:none"><td>12</td><td><span class="format-reels">Reels</span></td><td>До/после: рацион без учёта vs с учётом</td><td>«Разница в 400 ккал в день — это ±5 кг за год»</td><td>Охват</td></tr>
+        <tr id="row-more-2" style="display:none"><td>15</td><td><span class="format-post">Пост</span></td><td>Полдороги до запуска</td><td>«15 дней до старта. Вот что вас ждёт»</td><td>Ажиотаж</td></tr>
+        <tr id="row-more-3" style="display:none"><td>23</td><td><span class="format-carousel">Карусель</span></td><td>FuelLog vs другие приложения</td><td>«Мы не хотели делать "ещё один MyFitnessPal"»</td><td>Позиционирование</td></tr>
+        <tr id="row-more-4" style="display:none"><td>29</td><td><span class="format-post">Пост</span></td><td>«Завтра запускаемся»</td><td>«Завтра. Следи за историями — ты первым узнаешь»</td><td>Ажиотаж</td></tr>
+        <tr id="row-more-5" style="display:none"><td>30</td><td><span class="format-reels">Reels</span></td><td>ДЕНЬ ЗАПУСКА</td><td>«Мы запустились. Ссылка в шапке профиля»</td><td>Конверсия</td></tr>
+      </tbody>
+    </table>
+    <button class="show-more" onclick="showMoreRows()">Показать все 30 дней ↓</button>
+
+    <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div>
+        <h2 style="font-size:14px; margin-bottom:12px;">Product Hunt — план запуска</h2>
+        <div class="ph-timeline">
+          <div class="ph-week"><div class="ph-week-title">Нед. 1</div><div class="ph-task">Создать аккаунт PH</div><div class="ph-task">10+ взаимодействий/день</div><div class="ph-task">Изучить 5 топ-запусков</div></div>
+          <div class="ph-week"><div class="ph-week-title">Нед. 2</div><div class="ph-task">Присоединиться к PH-сообществам</div><div class="ph-task">Собрать launch squad 10-15 чел</div><div class="ph-task">Договориться с охотником</div></div>
+          <div class="ph-week"><div class="ph-week-title">Нед. 3</div><div class="ph-task">Тизер в соцсетях</div><div class="ph-task">PH-лендинг на сайте</div><div class="ph-task">AMA в Telegram</div></div>
+          <div class="ph-week"><div class="ph-week-title">Нед. 4</div><div class="ph-task">День запуска 09:00 МСК</div><div class="ph-task">Отвечать в течение 30 мин</div><div class="ph-task">Пост-мортем с цифрами</div></div>
+        </div>
+      </div>
+      <div>
+        <h2 style="font-size:14px; margin-bottom:12px;">Реферальная программа</h2>
+        <table class="ref-table">
+          <thead><tr><th>Действие друга</th><th>Бонус тебе</th></tr></thead>
+          <tbody>
+            <tr><td>Регистрация</td><td><span class="bonus-pill">+7 дней Pro</span></td></tr>
+            <tr><td>Платная подписка</td><td><span class="bonus-pill">+30 дней Pro</span></td></tr>
+            <tr><td>3 приглашённых</td><td><span class="bonus-pill">1 мес Pro</span></td></tr>
+            <tr><td>10 с подпиской</td><td><span class="bonus-pill">Pro навсегда</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <h2 style="font-size:14px; margin-bottom:12px;">Микроинфлюенсеры — условия</h2>
+      <table class="influencer-table">
+        <thead><tr><th>Аудитория</th><th>Предложение</th></tr></thead>
+        <tbody>
+          <tr><td>5к–15к подписчиков</td><td>Бесплатный Premium (6 мес) + мерч</td></tr>
+          <tr><td>15к–30к подписчиков</td><td>Premium (год) + 3 000–7 000 ₽/публикация</td></tr>
+          <tr><td>30к–50к подписчиков</td><td>Premium навсегда + 7 000–15 000 ₽/публикация</td></tr>
+          <tr><td>Крупный атлет/тренер</td><td>Premium + реферальный код 30% комиссии</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MKT-4 -->
+  <div class="agent-block">
+    <h2>Mkt-4 — SEO-отчёт <span>04-seo-отчёт.md</span></h2>
+
+    <div class="seo-grid">
+      <div class="seo-check">
+        <div class="seo-check-title">✅ Что уже хорошо</div>
+        <div class="seo-item good">title с ключевым словом</div>
+        <div class="seo-item good">meta description (130 символов)</div>
+        <div class="seo-item good">Open Graph + Twitter Card</div>
+        <div class="seo-item good">lang="ru" на html</div>
+        <div class="seo-item good">Семантика h1/h2</div>
+        <div class="seo-item good">lazy loading на img</div>
+        <div class="seo-item good">Структура hero → faq → cta</div>
+      </div>
+      <div class="seo-check">
+        <div class="seo-check-title">⚠️ Что нужно добавить</div>
+        <div class="seo-item warn">link rel="canonical" — нет</div>
+        <div class="seo-item warn">Google Analytics 4 — не подключён</div>
+        <div class="seo-item warn">JSON-LD schema.org — нет</div>
+        <div class="seo-item warn">og:url не задан</div>
+        <div class="seo-item mid">FAQ schema для rich snippets</div>
+        <div class="seo-item low">Favicon .ico (только SVG)</div>
+        <div class="seo-item low">Hamburger-меню на мобиле</div>
+      </div>
+    </div>
+
+    <h2 style="font-size:14px; margin-bottom:12px;">ТОП-20 ключевых слов — стратегия</h2>
+    <table class="kw-table">
+      <thead><tr><th>#</th><th>Ключевое слово</th><th>Частотность</th><th>Конкуренция</th><th>Приоритет</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>счётчик калорий</td><td>🔥🔥🔥 Высокая</td><td class="comp-high">Высокая</td><td>Долгосрочно</td></tr>
+        <tr><td>3</td><td>дневник питания</td><td>🔥🔥🔥 Высокая</td><td class="comp-high">Высокая</td><td>Долгосрочно</td></tr>
+        <tr><td>6</td><td>считать калории фото</td><td>🔥🔥 Средняя</td><td class="comp-low">Низкая</td><td>Быстрый рост</td></tr>
+        <tr><td>7</td><td>AI счётчик калорий</td><td>🔥 Низкая</td><td class="comp-low">Низкая</td><td>Быстрый рост</td></tr>
+        <tr><td>9</td><td>калории борщ</td><td>🔥 Низкая</td><td class="comp-low">Низкая</td><td>Быстрый рост</td></tr>
+        <tr><td>14</td><td>MyFitnessPal альтернатива</td><td>🔥🔥 Средняя</td><td class="comp-med">Средняя</td><td>2-4 мес</td></tr>
+        <tr><td>20</td><td>нормы КБЖУ для спортсменов</td><td>🔥 Низкая</td><td class="comp-low">Низкая</td><td>Быстрый рост</td></tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 20px;">
+      <h2 style="font-size:14px; margin-bottom:10px;">Готовый JSON-LD для вставки в &lt;head&gt;</h2>
+      <div class="code-block">// SoftwareApplication schema — вставить перед &lt;/head&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FuelLog",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "iOS, Android",
+  "offers": [
+    {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    {"@type": "Offer", "price": "6.99", "priceCurrency": "USD"}
+  ]
+}
+&lt;/script&gt;</div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      <h2 style="font-size:14px; margin-bottom:10px;">App Store Keywords — финальный вариант</h2>
+      <div class="code-block">калории,КБЖУ,белок,питание,диета,спорт,фитнес,атлет,похудение,дневник,AI,фото,еда,гречка,борщ
+— 96/100 символов ✅
+
+Название: FuelLog: AI-счётчик калорий  (27/30 символов ✅)
+Subtitle:  КБЖУ по фото за 3 секунды   (26/30 символов ✅)</div>
+    </div>
+
+    <div class="section-note" style="margin-top:16px;">Полный отчёт включает: инструкцию GA4 пошагово, полный JSON-LD + FAQ schema, чеклист Core Web Vitals (15 пунктов), таблицу 8 SEO-статей для блога — в файле 04-seo-отчёт.md</div>
+  </div>
+
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.text-block').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function showMoreRows() {
+  ['row-more-1','row-more-2','row-more-3','row-more-4','row-more-5'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = '';
+  });
+  event.target.style.display = 'none';
+}
+</script>
+</body>
+</html>
